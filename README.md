@@ -1,6 +1,6 @@
 # One Dhaka Walk-up
 
-A documented, editable reconstruction study of one ordinary Uttara walk-up, not a generic Dhaka kit. This models a historical condition, not a survey of the building today. [Open the interactive view](./index.html) or edit [the original Blender file](model/uttara-walkup.blend). The GLB is portable. Choose **Gate** for an oblique view of both grilles and the photographed brick return.
+A documented, editable reconstruction study of one ordinary Uttara walk-up, not a generic Dhaka kit. This models a historical condition, not a survey of the building today. [Open the live interactive viewer](https://iafahim.github.io/building.uttara/) or edit [the original Blender file](model/uttara-walkup.blend). The GLB is portable. Choose **Gate** for an oblique view of both grilles and the photographed brick return.
 
 ## Ground-floor evidence
 
