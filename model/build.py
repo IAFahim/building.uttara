@@ -1,7 +1,7 @@
 import bpy
 from mathutils import Vector
 from pathlib import Path
-import sys
+import sys,struct
 
 root=Path(sys.argv[sys.argv.index('--')+1]).resolve()
 bpy.ops.object.select_all(action='SELECT')
@@ -159,3 +159,10 @@ import json
 if 'render' in sys.argv[sys.argv.index('--')+2:]:
  for name in ('Street','Gate'):
   s.camera=bpy.data.objects[name];s.render.filepath=str(root/'model'/f'{name.lower()}.png');bpy.ops.render.render(write_still=True)
+  poster=Path(s.render.filepath)
+  data=poster.read_bytes();parts=[data[:8]];pos=8
+  while pos<len(data):
+   size,kind=struct.unpack_from('>I4s',data,pos);end=pos+size+12
+   if kind not in (b'eXIf',b'tEXt',b'iTXt',b'zTXt'):parts.append(data[pos:end])
+   pos=end
+  poster.write_bytes(b''.join(parts))

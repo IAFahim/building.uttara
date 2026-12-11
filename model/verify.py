@@ -64,4 +64,19 @@ l,k=struct.unpack_from('<I4s',b,12)
 assert k==b'JSON'
 g=json.loads(b[20:20+l])
 assert len(g['meshes'])>100 and len(g['materials'])>=6
-print(f'{len(p)-1} parts, {len(g["meshes"])} GLB meshes; bounds, 4 barandas, 2 upper corners, both gate rails and grilles, open/closed approach and planted wall, slots and rail failures passed')
+active={g['nodes'][i]['name']:g['nodes'][i] for i in g['scenes'][g['scene']]['nodes']}
+for name,part in p.items():
+ if not (name.startswith(('painted street jamb','photographed gate panel','right gridded inset','floor 3 side right','floor 4 side right')) or name in ('gate upper rail','gate continuous photographed bottom bar')):
+  continue
+ node=active[name]
+ assert not any(key in node for key in ('matrix','rotation','scale','children'))
+ a,b,c,d,e,f,_=part
+ expected=(a,e,-d,b,f,-c)
+ x,y,z=node.get('translation',(0,0,0))
+ mesh=g['meshes'][node['mesh']]['primitives']
+ assert len(mesh)==1 and mesh[0].get('mode',4)==4
+ access=g['accessors'][mesh[0]['attributes']['POSITION']]
+ assert access['count']>=3
+ actual=tuple(v+t for bound in ('min','max') for v,t in zip(access[bound],(x,y,z)))
+ assert all(abs(v-w)<.0001 for v,w in zip(actual,expected)),name
+print(f'{len(p)-1} parts, {len(g["meshes"])} GLB meshes; bounds, 4 barandas, 2 upper corners, both gate rails and grilles, open/closed approach and planted wall, slots and rail failures passed; rendered gate and corner bounds verified')
