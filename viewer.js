@@ -8,7 +8,7 @@ const controls = Array.from(document.querySelectorAll('[data-view]'));
 const zoomBar = document.querySelector('.zoom');
 const views = {
   street: {label: 'Street', target: [6.04, 7.23, -1.2], turn: .46, tilt: -.16, radius: 24.8},
-  gate: {label: 'Gate detail', target: [8.35, 2.18, -.13], turn: .38, tilt: -.045, radius: 12.1},
+  gate: {label: 'Gate detail', target: [7.37, 2.04, -1.43], turn: .64, tilt: -.046, radius: 15.0, portraitFit: 1.02},
   orbit: {label: 'Orbit', target: [6.04, 6.48, -6.6], turn: .72, tilt: .43, radius: 33.5},
 };
 let camera = {...views.street};
@@ -227,7 +227,7 @@ function scene(gl, {data,indices}) {
     if (canvas.width !== w || canvas.height !== h) { canvas.width = w; canvas.height = h; }
     const aspect=w/h, focal=2.24;
     const s=Math.sin(camera.turn), c=Math.cos(camera.turn), y=Math.sin(camera.tilt), r=Math.cos(camera.tilt);
-    const scale = camera.radius * Math.max(1, .94/aspect);
+    const scale = camera.radius * Math.max(1, (camera.portraitFit ?? .94)/aspect);
     const out = [s*r,y,c*r];
     const target = camera.target;
     gl.viewport(0,0,w,h);

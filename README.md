@@ -1,6 +1,6 @@
 # One Dhaka Walk-up
 
-A documented, editable reconstruction study of one ordinary Uttara walk-up, not a generic Dhaka kit. This models a historical condition, not a survey of the building today. The [rotatable viewer](https://iafahim.github.io/building.uttara/) works once Pages is enabled; its [source](./index.html) is here. Edit [the original Blender file](model/uttara-walkup.blend). The GLB is portable.
+A documented, editable reconstruction study of one ordinary Uttara walk-up, not a generic Dhaka kit. This models a historical condition, not a survey of the building today. [Open the interactive view](./index.html) or edit [the original Blender file](model/uttara-walkup.blend). The GLB is portable. Choose **Gate** for an oblique view of both grilles and the photographed brick return.
 
 ## Ground-floor evidence
 
@@ -22,6 +22,12 @@ blender -b -t 7 --python model/build.py -- "$PWD" render
 python model/verify.py
 ```
 
-The second frontage pass aligned the broad gate panels and grilles with the photograph, and joined the visible rails, mullions, and balcony parapets rather than leaving them floating. The garage and the pedestrian route remain schematic.
+The model checks verify geometry and sightlines in this reconstruction. They reject a reopened upper-side gap and a disconnected gate rail. They do not establish accuracy against missing survey data.
 
-The model checks verify geometry and sightlines in this reconstruction. They do not establish accuracy against missing survey data.
+For the slower mesh audit, check that the exported GLB matches the editable mesh and that the sampled upper envelope has no through-gaps:
+
+```sh
+blender -b -t 1 --disable-autoexec model/uttara-walkup.blend --python-exit-code 1 --python model/verify_shell.py
+```
+
+These samples are not a watertightness guarantee. The gate apertures and the visible balcony recesses are intentional.
