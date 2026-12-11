@@ -10,6 +10,29 @@ def blocked(a,b,c,d,e,f,skip=()):
  return [k for k,(x,X,y,Y,z,Z,g) in p.items() if g not in skip and x<b and X>a and y<d and Y>c and z<f and Z>e]
 for x in (9.80,11.12):
  assert not any('slat' in k for k in blocked(x-.03,x+.03,-.12,-.02,.68,.80))
+# The prominent upright divides the insets; the slats in each cutout stay clear.
+assert all(v[6]=='gate' for k,v in p.items() if k.startswith('right gridded inset'))
+assert any('stile' in k for k in blocked(10.47,10.53,-.15,.02,.34,1.50))
+assert not any('slat' in k for k in blocked(9.55,10.30,-.13,-.02,.35,1.49))
+assert not any('slat' in k for k in blocked(10.68,11.64,-.13,-.02,.35,1.49))
+assert len([k for k in p if k.startswith('gate panel 1 slat')])>=10
+# Independent supports: bounding volumes must overlap, not float.
+def joined(a,b):
+ return all(min(a[i+1],b[i+1])>max(a[i],b[i]) for i in (0,2,4))
+for floor in range(1,5):
+ name=f'baranda {floor} '
+ assert joined(p[name+'slab'],p[name+'front parapet'])
+ assert joined(p[name+'front parapet'],p[name+'thin coping'])
+for prefix in ('right gridded inset A','right gridded inset B'):
+ uprights=[v for k,v in p.items() if k.startswith(prefix+' upright')]
+ crossings=[v for k,v in p.items() if k.startswith(prefix+' crossing')]
+ assert len(uprights)==10 and all(any(joined(u,c) for c in crossings) for u in uprights)
+for key,v in p.items():
+ if 'external grille' in key:
+  prefix=key.split(' external grille')[0]
+  assert any(joined(v,m) for k,m in p.items() if k.startswith(prefix+' mullion'))
+lift=list(p['baranda 2 front parapet']);lift[4]+=.04
+assert not joined(p['baranda 2 slab'],lift)
 # An open vehicle approach must not be modeled as a solid wall. Gate is intentionally closed in the historical study.
 assert any('gate panel' in k for k in blocked(5.25,7.40,-.15,.20,.35,1.80))
 assert not blocked(5.25,7.40,-.15,3.10,.35,1.80,('gate',))

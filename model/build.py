@@ -30,14 +30,14 @@ def box(name,ax,bx,ay,by,az,bz,m,group='fabric',bevel=.022):
  parts[name]=(ax,bx,ay,by,az,bz,group)
  return o
 def panel(name,a,b,base,top):
- for i,x in enumerate([a,b]):box(f'{name} jamb {i}',x-.033,x+.033,-.095,-.025,base,top,steel)
+ for i,x in enumerate([a,b]):box(f'{name} jamb {i}',x-.033,x+.033,-.095,-.025,base,top,steel,'gate')
  n=10
  for i in range(n):
   x=a+(b-a)*i/(n-1)
-  box(f'{name} upright {i}',x-.011,x+.011,-.076,-.058,base+.085,top-.075,steel,bevel=0)
+  box(f'{name} upright {i}',x-.011,x+.011,-.076,-.043,base+.015,top-.012,steel,'gate',bevel=0)
  for j in range(8):
   z=base+(top-base)*j/7
-  box(f'{name} crossing {j}',a,b,-.049,-.030,z-.01,z+.01,steel,bevel=0)
+  box(f'{name} crossing {j}',a,b,-.049,-.030,z-.01,z+.01,steel,'gate',bevel=0)
 W,D=12.2,17.2
 levels=(2.94,5.73,8.47,11.19)
 roof=14.03
@@ -55,19 +55,22 @@ for i,(x,y) in enumerate([(4.55,3.8),(8.65,3.8),(4.55,7.3),(8.65,7.3)]):
 for i in range(12):
  z=.055+i*.173;y=4.95+i*.20
  box(f'entry core stair tread {i}',9.08,10.54,y,y+.197,.035,z+.12,soffit,'ground')
-for i,(a,b) in enumerate([(.35,2.11),(2.24,7.73),(7.86,11.81)]):
+for i,(a,b) in enumerate([(.35,3.75),(3.86,10.44),(10.56,11.81)]):
  for x in [a,b]:
   box(f'photographed gate panel {i} stile {x}',x-.045,x+.045,-.115,-.015,.08,2.35,steel,'gate')
- for j in range(2,12):
-  z=.18+j*.18
-  ranges=[(a+.04,9.40),(10.44,10.60),(11.75,b-.04)] if i==2 and z<1.20 else [(a+.04,b-.04)]
+ for j in range(10):
+  z=.18+j*.22
+  holes={1:(9.40,10.42),2:(10.60,11.75)}
+  lo,hi=holes.get(i,(0,0))
+  ranges=[(a+.04,lo),(hi,b-.04)] if i in holes and .34<z+.155 and z<1.50 else [(a+.04,b-.04)]
   for k,(lo,hi) in enumerate(ranges):
-   if hi>lo:box(f'gate panel {i} slat {j}.{k}',lo,hi,-.104,-.031,z,z+.060,steel,'gate',.008)
+   if hi>lo:box(f'gate panel {i} slat {j}.{k}',lo,hi,-.104,-.031,z,z+.155,steel,'gate',.008)
+box('gate continuous photographed bottom bar',.31,11.85,-.108,-.022,.09,.16,steel,'gate')
 box('gate upper rail',.30,11.86,-.10,-.008,2.43,2.50,steel,'gate')
 box('photographed gate lintel',.08,12.13,-.185,.42,2.54,2.89,plaster,'ground')
 for i,(x,X) in enumerate([(.01,.29),(11.84,12.16)]):box(f'painted street jamb {i}',x,X,-.135,.16,.041,2.54,plaster,'ground')
-panel('right gridded inset A',9.40,10.44,.17,1.20)
-panel('right gridded inset B',10.60,11.75,.17,1.20)
+panel('right gridded inset A',9.40,10.42,.34,1.50)
+panel('right gridded inset B',10.60,11.75,.34,1.50)
 def window(name,a,b,y,base,top,divs,wrap=False):
  box(name+' recessed pane',a,b,y+.035,y+.062,base,top,shadow,'fittings',0)
  for i in range(divs+1):
@@ -75,7 +78,7 @@ def window(name,a,b,y,base,top,divs,wrap=False):
  for j,z in enumerate((base,base+.35,base+(top-base)*.64,top)):
   box(name+f' crosspiece {j}',a,b,y-.025,y+.042,z-.019,z+.019,steel,'fittings',.004)
  for j,z in enumerate([base+.48,base+.67,base+.86]):
-  box(name+f' external grille {j}',a,b,y-.075,y-.045,z-.009,z+.009,steel,'fittings',0)
+  box(name+f' external grille {j}',a,b,y-.075,y-.019,z-.009,z+.009,steel,'fittings',0)
  if wrap:
   for j,z in enumerate([base,base+.35,base+(top-base)*.64,top]):
    box(name+f' side return crosspiece {j}',b+.034,b+.072,y+.09,y+.77,z-.019,z+.019,steel,'fittings',.004)
@@ -99,13 +102,13 @@ for i,z in enumerate(levels):
   window(f'floor {i+1} {side}',x0+.02,x1-.02,.12,z+.46,top-.29,2,side=='right' and i<2)
   box(f'floor {i+1} {side} sill',x0,x1,.025,.20,z+.056,z+.42,plaster)
  box(f'baranda {i+1} slab',a-.12,b+.045,-.88,1.21,z-.07,z+.08,soffit)
- box(f'baranda {i+1} front parapet',a+.09,b-.06,-.851,-.68,z+.12,z+(.78 if i<2 else .48),plaster)
- box(f'baranda {i+1} thin coping',a+.07,b-.04,-.872,-.66,z+(.78 if i<2 else .48),z+(.83 if i<2 else .53),rust)
+ box(f'baranda {i+1} front parapet',a+.09,b-.06,-.851,-.68,z+.075,z+(.78 if i<2 else .48),plaster)
+ box(f'baranda {i+1} thin coping',a+.07,b-.04,-.872,-.66,z+(.775 if i<2 else .475),z+(.83 if i<2 else .53),rust)
  for j in range(3 if i>=2 else 1):
   h=z+(.60+j*.12 if i>=2 else .95)
   box(f'baranda {i+1} metal rail {j}',a+.08,b-.05,-.82,-.78,h,h+.033,steel,bevel=.003)
  for x in (a+.10,b-.08):
-  box(f'baranda {i+1} rail support {x}',x-.018,x+.018,-.829,-.775,z+.39,z+.99,steel,bevel=.004)
+  box(f'baranda {i+1} rail support {x}',x-.018,x+.018,-.829,-.773,z+.39,z+.99,steel,bevel=.004)
  window(f'baranda {i+1} recessed door',a+.28,b-.23,1.035,z+.14,top-.29,2)
 fin=box('salmon upper masonry fin',2.91,3.89,-.35,.46,8.47,14.63,rust)
 for vertex in fin.data.vertices:
