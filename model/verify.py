@@ -19,6 +19,24 @@ assert len([k for k in p if k.startswith('gate panel 1 slat')])>=10
 # Independent supports: bounding volumes must overlap, not float.
 def joined(a,b):
  return all(min(a[i+1],b[i+1])>max(a[i],b[i]) for i in (0,2,4))
+def closes_corner(front,side):
+ return joined(front,side) and side[3] > 1.04
+for floor in (3,4):
+ front,side=(p[f'floor {floor} {part}'] for part in ('final bay','side right'))
+ assert closes_corner(front,side)
+ old=side.copy();old[2]=1.04
+ assert not closes_corner(front,old)
+stiles=[v for k,v in p.items() if ' stile ' in k]
+jambs=[p[f'painted street jamb {i}'] for i in (0,1)]
+def anchored(rail,posts):
+ return len(posts)==6 and all(joined(rail,v) for v in posts+jambs)
+upper=p['gate upper rail']
+assert anchored(upper,stiles) and anchored(p['gate continuous photographed bottom bar'],stiles)
+short=[v.copy() for v in stiles]
+for v in short:v[5]=2.35
+assert not anchored(upper,short)
+old=upper.copy();old[0]=.30
+assert not anchored(old,stiles)
 for floor in range(1,5):
  name=f'baranda {floor} '
  assert joined(p[name+'slab'],p[name+'front parapet'])
@@ -46,4 +64,19 @@ l,k=struct.unpack_from('<I4s',b,12)
 assert k==b'JSON'
 g=json.loads(b[20:20+l])
 assert len(g['meshes'])>100 and len(g['materials'])>=6
-print(f'{len(p)-1} parts, {len(g["meshes"])} GLB meshes; bounds, 4 barandas, both gate grilles, open/closed approach and planted wall passed')
+active={g['nodes'][i]['name']:g['nodes'][i] for i in g['scenes'][g['scene']]['nodes']}
+for name,part in p.items():
+ if not (name.startswith(('painted street jamb','photographed gate panel','right gridded inset','floor 3 side right','floor 4 side right')) or name in ('gate upper rail','gate continuous photographed bottom bar')):
+  continue
+ node=active[name]
+ assert not any(key in node for key in ('matrix','rotation','scale','children'))
+ a,b,c,d,e,f,_=part
+ expected=(a,e,-d,b,f,-c)
+ x,y,z=node.get('translation',(0,0,0))
+ mesh=g['meshes'][node['mesh']]['primitives']
+ assert len(mesh)==1 and mesh[0].get('mode',4)==4
+ access=g['accessors'][mesh[0]['attributes']['POSITION']]
+ assert access['count']>=3
+ actual=tuple(v+t for bound in ('min','max') for v,t in zip(access[bound],(x,y,z)))
+ assert all(abs(v-w)<.0001 for v,w in zip(actual,expected)),name
+print(f'{len(p)-1} parts, {len(g["meshes"])} GLB meshes; bounds, 4 barandas, 2 upper corners, both gate rails and grilles, open/closed approach and planted wall, slots and rail failures passed; rendered gate and corner bounds verified')
